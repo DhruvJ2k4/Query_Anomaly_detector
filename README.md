@@ -1,118 +1,44 @@
-# Query Anomaly Detector
----
+<p><img src=".github/readme/banner.svg" width="100%" alt="Query anomaly detector, with a cloud of dots, a few of them standing apart"></p>
 
-## Table of Contents
+Given 12,613 search queries and no labels, which ones look dangerous? This sorts them into groups by what they say, finds the group where the worrying ones gather, and flags it.
 
-- [Overview](#overview)
-- [Features](#features)
-- [Concept & Methodology](#concept--methodology)
-- [Getting Started](#getting-started)
-  - [Prerequisites](#prerequisites)
-  - [Installation](#installation)
-  - [Usage](#usage)
-- [Results](#results)
-- [License](#license)
+[How it works](#how-it-works) &nbsp; [Open the notebooks](#open-the-notebooks) &nbsp; [What it gets wrong](#what-it-cant-do-yet)
 
----
+**July 2025: finished experiment**, in two notebooks.
 
-## Overview
+## How it works
 
-**Query Anomaly Detector** is a data-driven project implemented in Jupyter Notebooks for the detection of anomalies in query patterns using advanced machine learning and statistical techniques. The project is designed for data scientists, ML engineers, and researchers aiming to identify unusual or suspicious queries in large datasets.
+<p><img src=".github/readme/how.svg" width="100%" alt="12,613 queries were cleaned and turned into numbers. 668 contain a word from the danger list. 519 sit in the group most of those fell into. 900 are flagged once close neighbours are added"></p>
 
----
+1. **Clean the text.** Lowercase, no punctuation, no filler words.
+2. **Turn it into numbers.** Each query becomes a row that says how much each of 3,549 words matters in it. Words from a hand-picked danger list count three times as much.
+3. **Shrink it** from 3,549 columns to 100, keeping as much of the difference between queries as possible.
+4. **Group it.** The queries are sorted into 20 groups of similar ones.
+5. **Flag it.** The group holding most of the danger words is flagged, plus the five closest neighbours of every query that has one.
 
-## Features
+The word weighting, the shrinking (PCA) and the grouping (K-Means) are written by hand with NumPy, not called from a library.
 
-- 📊 **Exploratory Data Analysis (EDA)** for query datasets
-- 🛠️ **Preprocessing**: Cleansing, normalization, and feature extraction
-- 🤖 **Machine Learning Models**: Used Clustering Technique for anomaly detection
-- 📈 **Visualization**: Detailed plots and dashboards for result interpretation
-- 🧩 **Notebook-based workflow**: Easy to modify, rerun, and experiment
-- 🚀 **Extensible & Modular**: Add your own data, models, or metrics
+The queries come from two public sets: 1,404 Russian ones that the first notebook translates to English, and the English ones in [search-query-json](https://huggingface.co/datasets/togoron/search-query-json).
 
----
+## Open the notebooks
 
-## Concept & Methodology
+| Notebook | What it does |
+|---|---|
+| [`PreProcessingFODS.ipynb`](PreProcessingFODS.ipynb) | Downloads and translates the queries, and saves one file |
+| [`Anomaly_Query_Detector.ipynb`](Anomaly_Query_Detector.ipynb) | Everything in the five steps above, with the output of each |
 
-### Problem Statement
+Both open on GitHub with their results showing, or in Colab from the button at the top of each.
 
-Anomaly detection in queries aims to identify query records that deviate significantly from the norm, which may indicate data issues, fraud, or system misuse.
+The second one reads a file called `query_data_corrected.csv`, which **isn't in the repo**. You can make `query_data.csv` with the first notebook and point the second at it. It'll run up to the last cell, which needs a column only the missing file has.
 
-### Approach
+## What it can't do yet
 
-1. **Data Acquisition**: Load and inspect query data.
-2. **Preprocessing**: Clean, transform, and engineer features relevant to anomaly detection.
-3. **Modeling**: Apply unsupervised ML models for anomaly detection.
-4. **Evaluation**: Use metrics and visualization to interpret model performance.
-5. **Inference**: Apply the trained model to new data to flag anomalies.
+- **Ignore the 97% accuracy in the last cell.** The labels it's checked against came from an earlier run of the same model, so it's mostly agreeing with itself. Nobody has labelled these queries by hand, so I can't tell you how often it's right.
+- It depends on the danger list. A worrying query that avoids those words, and doesn't sit near one that uses them, gets through.
+- A harmless question like "how to kill weeds" shares a word with a real threat, so expect some of those among the 900.
 
-#### Algorithms Used
-
-- K-Means Clustering
-- Principal Component Analysis (PCA)
-- TF - IDF vectorisation
-
-### Methodology
-This project implements a query anomaly detection pipeline using Natural Language Processing (NLP) and machine learning. The process includes:
-
-### Preprocessing
-
-All queries are converted to lowercase.
-Punctuation and numbers are removed.
-Stopwords are filtered out with NLTK.
-Lemmatization is performed using spaCy.
-Words with ≤2 characters are discarded.
-Boost Words
-
-A set of "boost words" (e.g., hacked, phishing, breach, bomb, vpn, alert) is used to highlight queries likely to be anomalous or security-relevant.
-TF-IDF Vectorization
-
-Preprocessed queries are tokenized and converted into TF-IDF vectors.
-This encodes the importance and uniqueness of each word in the context of the entire dataset.
-Anomaly Scoring
-
-Queries are scored using their TF-IDF representation, with additional weight given to queries containing boost words.
-These scores can be used for downstream tasks like clustering, thresholding, or visualization.
-Results
-Data Summary:
-
-Total queries: 12,613
-Unique words (vocabulary): 3,549
-TF-IDF matrix shape: (12613, 3549)
-Sample Preprocessed Queries:
+MIT licence, see [`LICENSE`](LICENSE).
 
 ---
 
-## Getting Started
-
-### Prerequisites
-
-- Python 3.7+
-- Jupyter Notebook or JupyterLab
-- Recommended: [Anaconda](https://www.anaconda.com/products/distribution)
-
-### Usage
-
-1. **Launch Jupyter Notebook**
-   ```bash
-   jupyter notebook
-   ```
-2. **Open the main notebook (e.g., `Query_Anomaly_Detector.ipynb`) and follow the instructions in the cells.**
-3. **Replace or update input data as needed.**
-4. **Run all cells to preprocess data, train the model, and view results.**
-
----
-
-## Results
-
-- **Performance Metrics:** [Accuracy, Precision, Recall, F1-score, ROC-AUC, etc.]
-- **Visualization:** Anomaly score distribution, confusion matrix, example flagged queries.
-
-
----
-
-## License
-
-This project is licensed under the [MIT License](LICENSE).
-
----
+More by dhruv: [Bias in loan models](https://github.com/DhruvJ2k4/Bias_Detection_Mitigation-ResearchPaper) is about models that look fair and aren't, and [KnowledgeGraph-RAG](https://github.com/DhruvJ2k4/KnowledgeGraph-RAG) answers questions about your PDFs.
