@@ -1,22 +1,16 @@
-<p><img src=".github/readme/banner.svg" width="100%" alt="Query anomaly detector, with a cloud of dots, a few of them standing apart"></p>
+# A map of 12,613 search queries
 
-Given 12,613 search queries and no labels, which ones look dangerous? This sorts them into groups by what they say, finds the group where the worrying ones gather, and flags it.
+I implemented word weighting, PCA and K-means in NumPy to explore how search queries cluster. The output is a review queue. A flag alone cannot establish intent.
 
-[How it works](#how-it-works) &nbsp; [Open the notebooks](#open-the-notebooks) &nbsp; [What it gets wrong](#what-it-cant-do-yet)
+![12,613 queries, 668 keyword matches, 519 in the selected group and 900 candidates after neighbor expansion](.github/readme/how.svg)
 
-**July 2025: finished experiment**, in two notebooks.
-
-## How it works
-
-<p><img src=".github/readme/how.svg" width="100%" alt="12,613 queries were cleaned and turned into numbers. 668 contain a word from the danger list. 519 sit in the group most of those fell into. 900 are flagged once close neighbours are added"></p>
+## From raw queries to a review queue
 
 1. **Clean the text.** Lowercase, no punctuation, no filler words.
 2. **Turn it into numbers.** Each query becomes a row that says how much each of 3,549 words matters in it. Words from a hand-picked danger list count three times as much.
 3. **Shrink it** from 3,549 columns to 100, keeping as much of the difference between queries as possible.
 4. **Group it.** The queries are sorted into 20 groups of similar ones.
 5. **Flag it.** The group holding most of the danger words is flagged, plus the five closest neighbours of every query that has one.
-
-The word weighting, the shrinking (PCA) and the grouping (K-Means) are written by hand with NumPy, not called from a library.
 
 The queries come from two public sets: 1,404 Russian ones that the first notebook translates to English, and the English ones in [search-query-json](https://huggingface.co/datasets/togoron/search-query-json).
 
@@ -29,13 +23,10 @@ The queries come from two public sets: 1,404 Russian ones that the first noteboo
 
 Both open on GitHub with their results showing, or in Colab from the button at the top of each.
 
-The second one reads a file called `query_data_corrected.csv`, which **isn't in the repo**. You can make `query_data.csv` with the first notebook and point the second at it. It'll run up to the last cell, which needs a column only the missing file has.
+## Reproduction and evaluation
 
-## What it can't do yet
+The preprocessing notebook writes `query_data.csv`. The analysis notebook references `query_data_corrected.csv`, which is absent. Point its input at the generated CSV for feature exploration. The final comparison requires the extra `Anomaly` column from the corrected file.
 
-- It depends on the danger list. A worrying query that avoids those words, and doesn't sit near one that uses them, gets through.
-- A harmless question like "how to kill weeds" shares a word with a real threat, so expect some of those among the 900.
+The saved output compares flags against that column. Its provenance is undocumented, and a separate illustrative chart uses hard-coded totals. Neither establishes independently validated detection accuracy. A stronger test would use a held-out, independently labeled set and report precision and recall for the flagged class.
 
-MIT licence, see [`LICENSE`](LICENSE).
-
----
+MIT licence, see [LICENSE](LICENSE).
