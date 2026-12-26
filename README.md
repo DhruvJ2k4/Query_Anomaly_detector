@@ -1,10 +1,10 @@
 # A map of 12,613 search queries
 
-<a href="https://dhruvj2k4.github.io/#print-queries"><img align="right" width="172" src=".github/readme/queries.png" alt="A ticket for the 12,613-query dataset"></a>
+<a href="https://dhruvj2k4.github.io/sketches/queries/"><img align="right" width="172" src=".github/readme/queries.png" alt="A ticket for the 12,613-query dataset"></a>
 
 I implemented word weighting, PCA and K-means in NumPy to explore how search queries cluster. The output is a review queue. A flag alone cannot establish intent.
 
-**[Pick a query and find its five nearest neighbors](https://dhruvj2k4.github.io/#print-queries)** in a synthetic two-dimensional example. The full notebook uses 100 dimensions after PCA.
+**[Pick a query and find its five nearest neighbors](https://dhruvj2k4.github.io/sketches/queries/)** in a synthetic two-dimensional example. The full notebook uses 100 dimensions after PCA.
 
 <br clear="right">
 
